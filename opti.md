@@ -4,11 +4,11 @@
 - Historique : codec/checkpoint Rust, backend Metal direct et projections MLX relus ; aucune implémentation Android/Vulkan existante trouvée. Campagne QUANT-2026-11-05-LFM3-MODAL du checkout personnel consultée pour identifier config, format et exports, sans reprendre ses conclusions de qualité. Architecture officielle et convertisseur à confronter avant code.
 - Hypothèse/changement : moteur Rust autonome limité à LFM3, EXL3 décompressé par tuiles dans les shaders Vulkan ; pas de matrice dense globale. Commencer par kernels conservateurs sans largeur de sous-groupe imposée ; pas de mesure de vitesse ni gain annoncé. Première UI charge un dossier choisi par l'utilisateur, génère/annule et affiche les erreurs.
 - Protocole : vérifier format/codebooks, projections, opérations LFM3 et transitions/caches avec oracles indépendants, fixtures jetables et tests d'intégration ; compiler/valider SPIR-V, tenter Kani sur contrats de production, fmt/Clippy/tests/build du package Android, tests/lint/assemblage APK. CI PR/push main et branche Android avec versions figées, caches Rust/Gradle, ARM64 uniquement et sans téléchargement des poids. Inspecter le run GitHub exact si accès disponible. Validation S24 physique explicitement différée à l'utilisateur ; CPU/Vulkan logiciel ne prouvent pas Xclipse.
-- Sources/checkpoint, commandes, empreintes et résultats : préparation initiale dans le worktree MLXL3 ; voir maintenant `docs/s24-validation.md` et les preuves locales `build/` du dépôt séparé. Statut initial conservé : prototype en cours, qualité/performance non mesurées, APK non construit, aucune installation ni release.
+- Sources/checkpoint, commandes, empreintes et résultats : préparation initiale dans le worktree Rune ; voir maintenant `docs/s24-validation.md` et les preuves locales `build/` du dépôt séparé. Statut initial conservé : prototype en cours, qualité/performance non mesurées, APK non construit, aucune installation ni release.
 
 #### Transfert et contrôles du 5 novembre — CI encore en cours
 
-- L'utilisateur a demandé un dépôt séparé puis confirmé sa visibilité publique : `https://github.com/0xZKnw/mlxl3-android`. Code transféré dans `/Users/justin/Documents/mlxl3-android`, sans modifier les sources du checkout personnel MLXL3. Codec réutilisé depuis MLXL3 `1ac910d0a40efcad049c6e5a8cf081d770723465`, artwork/palette Desktop depuis `6030540b5573185a4bf8b13207011872d94d0045`. Architecture officielle LiquidAI épinglée `0dc4268b561499c648c7ba7c9466bf3d8d01517a`, EXLlamaV3 1.6.6 `bd1f519172406a9560bd5c90e61000691bb69a07` consultés sans exécuter leur code distant.
+- L'utilisateur a demandé un dépôt séparé puis confirmé sa visibilité publique : `https://github.com/0xZKnw/rune-android`. Code transféré dans `/Users/justin/Documents/rune-android`, sans modifier les sources du checkout personnel Rune. Codec réutilisé depuis Rune `1ac910d0a40efcad049c6e5a8cf081d770723465`, artwork/palette Desktop depuis `6030540b5573185a4bf8b13207011872d94d0045`. Architecture officielle LiquidAI épinglée `0dc4268b561499c648c7ba7c9466bf3d8d01517a`, EXLlamaV3 1.6.6 `bd1f519172406a9560bd5c90e61000691bb69a07` consultés sans exécuter leur code distant.
 - Implémentation : projections EXL3 tuilées Vulkan, 1..8 bits et trois codebooks, aucun poids dense global reconstruit ; projections BF16/F16 non quantifiées du head/gates découpées selon la limite de buffer GPU. Convolutions7, attention GQA complète/glissante, RoPE partiel à fréquence dimension128, gates, sandwich RMSNorm, SwiGLU, tokenizer et génération greedy. Opérations légères/attention et caches CPU pour cette première version. Mémoire GPU logique plafonnée3Gio, fichiers4Gio, contexte2048 ; ce sont des limites de validation, **pas des pics processus mesurés**. Un seul modèle/une tâche. Aucune mesure de débit modèle ni promesse de vitesse.
 - Premiers échecs conservés : compilation Rust (ancien helper Metal du codec importé inutile, emprunt temporaire), compilation Android JNI (`TryLockError` non Send pour anyhow::Context), lint Rust (tailles des enums/chunks), lint Android (règles de backup, icône, versions volontairement figées et ABI mobile). Corrections ciblées ; codec portable repris à sa révision stable, erreurs JNI explicites, enums alloués et contrôles stricts rerun. Les versions figées et ChromeOS sont exclus des seules alertes de disponibilité/hors cible ; commit préférences synchrone sur worker conservé pour ne pas supprimer l'ancien modèle avant persistance. Qualificateur adaptatif `v26` conservé : sa variante non qualifiée est omise par AGP8.9.2, échecAAPT conservé dans `build/gradle-build-final.log`/`gradle-build-clean.log`.
 - CPU : `cargo test --manifest-path engine/Cargo.toml --locked` : **12 réussis**,3 tests GPU explicitement ignorés dans cette commande. Régressions format/codebooks/128-Hadamard contre matrice Sylvester indépendante, RoPEpartiel, convolutioncausale, attention/gates, vocabulaire, config réelle, corruption/shapes/NaN/offsets/Safetensors couverts. `cargo fmt --check`, Clippy strict host et Android ARM64, compilation release ARM64/NDK27.2.12479018 réussis. Rust1.98.1, glslc2026.4, SPIR-V validé pour Vulkan1.1. Logs `build/{cpu-tests-final2,clippy-final,android-clippy,native-build-final2}.log`.
@@ -16,7 +16,7 @@
 - Intégration : fixture LFM3 réduite non nulle (hidden128,3couches conv/full/sliding, EXL3réel, vocab16), chargeur→Vulkan→états→logits→tokenizer→génération/reset/annulation/budget. Premier essai **échoué** : lignes de head sans token tokenizer pouvaient être sélectionnées et produire du texte vide (`build/flow-tests.log`). Correctif sélection dans les IDs réellement présents, test détectant l'ancien cas, essai suivant **réussi** (`build/flow-tests-fixed.log`). Ce modèle réduit ne valide pas les poids1.7B ni la parité de leurs logits/états.
 - Kani0.68.0/CBMC6.11.0 : harnais ciblé budgetcontext réussi puis **5harnais réussis** (bitrate, indices pack/unpack, permutation inverse256, budgetcontexteusize64). DomainesK1..8/logical<16K/bit<16/state<256, permutationunwind260 ; budget sans hypothèse restreignant les usize,2covers. Aucun stub. `build/kani-targeted.log`, `kani-suite.log`, puis `kani-final.log`. Tentative supplémentaire sur greedy4logitsf32/2IDs symboliques/unwind6 : **erreur interne du compilateur**, pas contre-exemple (`kani-vocabulary.log`). Une tentative équivalente avec contrôle d'exposantIEEE échoue aussi (`kani-vocabulary-retry.log`), changement retiré. Harnais conservé hors sélection par défaut, reproductible avec `RUSTFLAGS='--cfg kani_float_checks' cargo kani --manifest-path engine/Cargo.toml --lib --harness greedy_selection_stays_in_vocabulary` ; propriété **non vérifiée**. Kani ne prouve ni Vulkan/SPIR-V, JNI/Kotlin, concurrence, ni génération complète.
 - Android local : `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest`, JDK17/Gradle8.11.1/AGP8.9.2/Kotlin2.1.20/SDK35 : compilation et lint réussis ; **3tests JVM** import/limites/annulation/fournisseur silencieux. APK signé debug vérifié par apksigner, aucune inclusion de poids. Un contrôle de correspondance binaire a détecté un APK local antérieur au dernier rebuild natif lors de compilations parallèles ; reconditionnement séquentiel et contrôle ELF/APK demandés avant livraison (`build/apk-final-sequential.log`). Aucune installation S24.
-- Publication source autorisée, premiers commits `ee8fa7f`/`25ff74d`/`859a6d8` puis `0ca45f21ec840132176de0c7442b14a35940cabb`. Première CI :5harnais Kani réussis, UI **échouée** car APK/tests limitésARM64 sur émulateurx86_64 ; correction `-PuiTest` pour la seule UI, moteur livréARM64. Téléchargement inutile de mise à jourMesa17,5Mo observé lent ; pipelineAPK séparé des qualificationsVulkan, paquets installés sans upgrade. Les anciens runs sont annulés ; run à inspecter `https://github.com/0xZKnw/mlxl3-android/actions/runs/42116269570`, statut **en attente/en cours**, pas déclaré vert. APKCI, testsémulateur/capture et qualificationMesa à compléter.
+- Publication source autorisée, premiers commits `ee8fa7f`/`25ff74d`/`859a6d8` puis `0ca45f21ec840132176de0c7442b14a35940cabb`. Première CI :5harnais Kani réussis, UI **échouée** car APK/tests limitésARM64 sur émulateurx86_64 ; correction `-PuiTest` pour la seule UI, moteur livréARM64. Téléchargement inutile de mise à jourMesa17,5Mo observé lent ; pipelineAPK séparé des qualificationsVulkan, paquets installés sans upgrade. Les anciens runs sont annulés ; run à inspecter `https://github.com/0xZKnw/rune-android/actions/runs/42116269570`, statut **en attente/en cours**, pas déclaré vert. APKCI, testsémulateur/capture et qualificationMesa à compléter.
 - État : **code public expérimental**, correction composant locale validée dans les domaines ci-dessus ; S24/poids1.7B/logits/cache physique/mémoire réelle/thermique/vitesse **non vérifiés**. Aucune release, remplacement d'app ou benchmark de vitesse lancé. Aucun gain revendiqué.
 
 ### ANDROID-CI-2026-11-05-02 — réutiliser les outils shaders du NDK — préenregistré
@@ -75,7 +75,7 @@
 #### Publication7af1cf7 et résultatGitHub
 
 - Source7af1cf7c61a9c9780f289d95cef217bd27834756 poussée conformément à la
-  demande ; run https://github.com/0xZKnw/mlxl3-android/actions/runs/42122762917
+  demande ; run https://github.com/0xZKnw/rune-android/actions/runs/42122762917
   **4jobs réussis** : APK,Vulkan,UI,Kani. Les essaisANDROID-NUM-03 et
   ANDROID-CI-02 sont **validés et intégrés** dans ces domaines ; aucune attente
   shader ni divergenceMesa. JobAPK5min29 ; caches/réseaudifférents, pas de gain
@@ -87,7 +87,7 @@
   seulement anti-chevauchement insuffisante. Test renforcé sur proximité<=12dp
   et headervisible, attentebornée d’événementsIME. Suite5tests locale320x640
   réussie ; pas de modification du design approuvé. Premier ajoutducontrôle
-  header a sélectionné2labelsMLXL3, assertioncorrigée vers le premierheader
+  header a sélectionné2labelsRune, assertioncorrigée vers le premierheader
   (`build/ui-small-regression.log`, `ui-small-final.log`, `ui-small-suite.log`).
 
 #### Arrêt des modifications demandé par l’utilisateur — lot3358834
@@ -276,7 +276,7 @@
 #### Bilan final ee39235 — 6 novembre
 
 - ANDROID-UI-04 **validé enCI**, codequalifiéee39235a7b39646e74a4bf54d775aefe4c3f419c,
-  run https://github.com/0xZKnw/mlxl3-android/actions/runs/42132302512 :5jobsréussis.
+  run https://github.com/0xZKnw/rune-android/actions/runs/42132302512 :5jobsréussis.
   5casUIx2écrans, vraiIME/3lignes/fermeture/réouverture, gap<=12dp et popup
   effectivementdans le composer ; captures2résolutions inspectéesvisuellement.
   Source58b7454 intermédiaire nonmesurée annulée après ajoutdu modepartagé16,
@@ -305,7 +305,7 @@
 #### Intégrationeffective main et reçuAPK
 
 - Sources9ae3b94b0ec530ff7de700ceb17feb09de31a511 publiées surmain ; diffexécutable
-  nul avec ee39235qualifié. Run https://github.com/0xZKnw/mlxl3-android/actions/runs/42133293698
+  nul avec ee39235qualifié. Run https://github.com/0xZKnw/rune-android/actions/runs/42133293698
   **5jobs réussis** inspectés. Publicationeffective **code+APKCIexpérimentaux**,
   pas de release ni appinstallée. Reçu documentaire ultérieur sans changement
   exécutable, donc pas de nouvelleCI exigée par le filtrepaths.
@@ -355,7 +355,7 @@
 #### Réception CI de l'essai 06
 
 - Source publique `38f2d17331ba52420f788b2f3481e3fd9afc0733` ;
-  [run 42211210916](https://github.com/0xZKnw/mlxl3-android/actions/runs/42211210916)
+  [run 42211210916](https://github.com/0xZKnw/rune-android/actions/runs/42211210916)
   inspecté : **cinq jobs réussis**, APK, Vulkan, preuves et deux tailles UI.
   15 tests CPU, cinq contrôles Vulkan, sept harnais Kani et dix tests UI passent.
   APK disponible dans l'artefact `13499091839`, sans installation S24 ni release.
@@ -411,7 +411,7 @@
 #### Publication et réception de l'essai 07
 
 - Source `d7116bdc584e29fc8a2c0bafb90f5e4a4d2aa6ec` poussée sur main ;
-  [run 42239998740](https://github.com/0xZKnw/mlxl3-android/actions/runs/42239998740)
+  [run 42239998740](https://github.com/0xZKnw/rune-android/actions/runs/42239998740)
   terminé **avec cinq jobs réussis** : APK, Vulkan, preuves et UI deux tailles.
   15 tests CPU passent ; six tests fonctionnels Vulkan passent explicitement ;
   cinq tests UI passent sur chacune des deux tailles d'émulateur (dix au total).
@@ -421,7 +421,7 @@
   puis dans cette suite ; ne pas le compter comme une huitième preuve.
 - Job APK **2min43**, conditions de cache/réseau propres à ce run ; aucune
   accélération de CI reproductible inférée. Artefact
-  [13513837166](https://github.com/0xZKnw/mlxl3-android/actions/runs/42239998740/artifacts/13513837166),
+  [13513837166](https://github.com/0xZKnw/rune-android/actions/runs/42239998740/artifacts/13513837166),
   fichier `debug/app-debug.apk`, **34 012 388 octets**, SHA-256
   `dd8d5e23741470eece78896e66814012f1768d2723e10730c5ca4d51f75e5df4`
   conforme au manifeste CI. Signature APK et alignement16K vérifiés ; moteur
@@ -506,14 +506,14 @@
 #### Publication et réception de l'essai 08
 
 - Source publique `85e9db1559b8d6e3d50e68539dc548fe21810300` ;
-  [run 42246844081](https://github.com/0xZKnw/mlxl3-android/actions/runs/42246844081)
+  [run 42246844081](https://github.com/0xZKnw/rune-android/actions/runs/42246844081)
   terminé **cinq jobs réussis**. 16 tests CPU, six contrôles Vulkan (dont les
   72 cas tuilés bit à bit) et dix tests UI réussis ; benchmark historique
   facultatif sauté. Huit harnais Kani réussis : 686 obligations, 15 covers,
   deux obligations internesformat inatteignables ; le ciblé105 est aussi
   exécuté séparément et n'est pas compté comme une neuvième preuve.
 - JobAPK **3min14**, caches/réseau propres au run, pas de gain CI extrapolé.
-  [Artefact13518731858](https://github.com/0xZKnw/mlxl3-android/actions/runs/42246844081/artifacts/13518731858),
+  [Artefact13518731858](https://github.com/0xZKnw/rune-android/actions/runs/42246844081/artifacts/13518731858),
   fichier `debug/app-debug.apk`, **34 014 540 octets**, SHA-256
   `8151ba6655891263fde026db1d80677f972fc3654e83ba23806bc68874548768`
   conforme au manifeste CI ; digestZIP également vérifié. Signaturedebug,
@@ -614,13 +614,13 @@
 #### Publication et réception du lot10
 
 - Source `4c07189b1676b6407a0db06f6038166b1b8f7985`,
-  [run42251895779](https://github.com/0xZKnw/mlxl3-android/actions/runs/42251895779) :
+  [run42251895779](https://github.com/0xZKnw/rune-android/actions/runs/42251895779) :
   **cinq jobs réussis** inspectés. 19testsCPU, sept contrôlesVulkan explicites,
   douze testsUI (sixparécran, dont copieclipboard) ; neuf harnaisKani réussis,
   876obligations/17covers, trois obligationsformatinternes inatteignables.
   Le ciblé190 est aussi exécuté seul, pas une dixième preuve. Benchmark
   historique facultatif sauté ; aucune nouvelle vitesse de modèle mesurée.
-- [Artefact13520937307](https://github.com/0xZKnw/mlxl3-android/actions/runs/42251895779/artifacts/13520937307),
+- [Artefact13520937307](https://github.com/0xZKnw/rune-android/actions/runs/42251895779/artifacts/13520937307),
   `debug/app-debug.apk`, **33 970 884 octets**, SHA-256
   `7ea37b96552d97cd221339af182944a40ecf76c5e8ed41d02c6e8ea258eb07d9`.
   ZIP et APK conformes auxdigests/manifeste, signaturedebug, zipalign16K et
@@ -740,12 +740,12 @@
 #### Publication et clôture11/12
 
 - Source `bd9671479d01f3e251c10d106a08856c4191ea6e`,
-  [run42259603754](https://github.com/0xZKnw/mlxl3-android/actions/runs/42259603754) :
+  [run42259603754](https://github.com/0xZKnw/rune-android/actions/runs/42259603754) :
   **cinqjobs réussis** inspectés,19CPU/8Vulkan/12UI,11Kani/1005obligations/
   23covers (troisformatstdinatteignables). TestsJVM inchangésdepuiscache,
   Clippyhost/ARM64, fmt, SPIR-V, lint, builds et signatureAPKvalidés. Ancien
   runcec814c42259538294 annulé comme supersédé, pascompté commevalidé.
-- [Artefact13525355179](https://github.com/0xZKnw/mlxl3-android/actions/runs/42259603754/artifacts/13525355179) :
+- [Artefact13525355179](https://github.com/0xZKnw/rune-android/actions/runs/42259603754/artifacts/13525355179) :
   `debug/app-debug.apk`,33 965 868octets, SHA-256
   `eb42fe3caf056f73cd6aa4ffe168e12196b09bbe1fe65cbdfe9fdcadf211b56e`.
   DigestZIP/manifesteAPK, signaturev2, zipalign16K, deuxlibsARM64 etLOAD
@@ -842,14 +842,14 @@
 #### Publication et clôture13
 
 - Source `e554439c975f31f556ab86677252173140e10cf2`,
-  [run42287156602](https://github.com/0xZKnw/mlxl3-android/actions/runs/42287156602) :
+  [run42287156602](https://github.com/0xZKnw/rune-android/actions/runs/42287156602) :
   **cinqjobs réussis** inspectés.19CPU/9Vulkan/12UI ; deuxparcoursbatch+Engine
   répétés sousKhronosVVL1.3.275.0-1 avecsyncvalidation, chargement effectif et
   absenceVUID/SYNC-HAZARD vérifiés. Kani surcommitexactnonmuté :12harnais,
   1119obligations/26covers, troisformatstdinatteignables. Ciblémémoire190
   préalable pas comptédeuxfois. JVM inchangésdepuiscache, Clippyhost/ARM64,
   fmt/SPIR-V/lint/builds réussis ; benchmark historique facultatif sauté.
-- [Artefact13538461133](https://github.com/0xZKnw/mlxl3-android/actions/runs/42287156602/artifacts/13538461133),
+- [Artefact13538461133](https://github.com/0xZKnw/rune-android/actions/runs/42287156602/artifacts/13538461133),
   `debug/app-debug.apk`,33 998 148octets, SHA-256
   `70b19b8122140d02a21ceddbbdaa8fcfa3f3eed88da24f9a6988152c66ffd2b5`.
   ZIPdigest/manifest, signaturev2, zipalign16K etlibsARM64 vérifiés ; moteur
@@ -857,7 +857,7 @@
   LOAD0x4000, sourceSHA etmarqueurs nouveauchemin retrouvés dansle binaire.
 - [Rapportfinal](docs/android-grouped-projections-2026-11-06.md), JSONphysique
   bd96714 etpreuves conservés. Logs `build/perf13-*`, APK `build/apk-e554439/` ;
-  [logsynchronisation](https://github.com/0xZKnw/mlxl3-android/actions/runs/42287156602/artifacts/13538735512).
+  [logsynchronisation](https://github.com/0xZKnw/rune-android/actions/runs/42287156602/artifacts/13538735512).
   État **public/APKCI**, pas de release/installation. Essai13 **validé
   fonctionnellement** danslesdomainesdécrits, **nonconcluant pourvitesseS24**.
   Aucun essai lancé encore en cours. Pleincheckpoint, driverXclipse, effet
@@ -971,14 +971,14 @@
 #### Publication et clôture14/15
 
 - Source `45cc54a9e1cebabb585c205b9ed5ad86a2f2ec37`,
-  [run42293170049](https://github.com/0xZKnw/mlxl3-android/actions/runs/42293170049) :
+  [run42293170049](https://github.com/0xZKnw/rune-android/actions/runs/42293170049) :
   **cinqjobs réussis** inspectés.21CPU/10Vulkan/12UI, plusbatch+Engine sous
   Khronos/syncvalidation sansVUID/SYNC-HAZARD. Nouveaucheminréellementactif
   surMesa (393216comparaisons), repli explicitementtesté, pasunfauxvert de
   fallback.13harnaisKani1256obligations/28covers, troisformatstdinatteignables ;
   ciblémémoire190 préalable noncomptédeuxfois. JVMdepuiscache, Clippyhost/ARM64,
   fmt, SPIR-V, lint, buildsréussis ; benchmarkLUT facultatif sauté.
-- [Artefact13541170550](https://github.com/0xZKnw/mlxl3-android/actions/runs/42293170049/artifacts/13541170550),
+- [Artefact13541170550](https://github.com/0xZKnw/rune-android/actions/runs/42293170049/artifacts/13541170550),
   `debug/app-debug.apk`,34 201 796octets, SHA-256
   `9f94a9414bad64a43ff6ffdbf055c044ff2fea4d973c6f132ebc46f7d42b99cd`.
   ZIPdigest/manifest, signaturev2, zipalign16K etdeuxlibsARM64 vérifiés ; moteur
@@ -1074,12 +1074,12 @@
 #### Publication et clôture16
 
 - Source `2d4b1ecb4bb7d100208a1a10271c730fba64a446`,
-  [run42303987207](https://github.com/0xZKnw/mlxl3-android/actions/runs/42303987207) :
+  [run42303987207](https://github.com/0xZKnw/rune-android/actions/runs/42303987207) :
   **cinqjobsréussis inspectés**,21CPU/13Vulkan/12UI ; batch/opérateurs/Engine aussi
   sousKhronos1.3.275/syncvalidation réellementchargée, sansVUID/hazard danslelog
   contrôlé.14harnaisKani1426obligations32covers,3formatstdinatteignables ; setup
   memory190 noncomptédeuxfois. JVM depuiscache, benchmarkfacultatif sauté.
-- [Artefact13544369936](https://github.com/0xZKnw/mlxl3-android/actions/runs/42303987207/artifacts/13544369936),
+- [Artefact13544369936](https://github.com/0xZKnw/rune-android/actions/runs/42303987207/artifacts/13544369936),
   `debug/app-debug.apk`,34 289 948octets, SHA-256
   `a57435ce89c0df5a1f5efa348a4a297da5a379c1bcabba415c0764f75ad85fa2`.
   ZIPdigest/manifest, signaturev2, zipalign16K, deuxlibsARM64/LOAD0x4000,
@@ -1123,7 +1123,7 @@
 
 ### ANDROID-PERF-2026-11-16-18 — EXL3 lossless : K6 coopératif et 4 waves indépendantes par groupe — parité locale validée, vitesse S24 non mesurée
 
-- Demande utilisateur (16 novembre) : « vas voir les pb qu'il y a dans mlxl3
+- Demande utilisateur (16 novembre) : « vas voir les pb qu'il y a dans rune
   android et fix les kernels ». Branche locale `fix/kernel-review`, partie de
   `origin/perf/further-inference` `8b63b24` (PR #9 empilée sur #8). Aucun
   téléphone branché (`adb devices` vide) : pas de mesure S24 possible ici.

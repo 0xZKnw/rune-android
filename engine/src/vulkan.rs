@@ -576,7 +576,7 @@ impl Buffer {
         Ok(())
     }
     fn read_f32(&self, count: usize) -> Result<Vec<f32>> {
-        let _trace = TraceSpan::begin(c"MLXL3 readback");
+        let _trace = TraceSpan::begin(c"Rune readback");
         ensure!(
             count.checked_mul(4).is_some_and(|n| n <= self.size),
             "GPU buffer read exceeds allocation"
@@ -750,7 +750,7 @@ impl Gpu {
 
     fn new_with_options(allow_native: bool, gpu_timestamps: bool) -> Result<Self> {
         let entry = unsafe { Entry::load().context("Vulkan loader is unavailable")? };
-        let app_name = CString::new("MLXL3 Android")?;
+        let app_name = CString::new("Rune Android")?;
         let app = vk::ApplicationInfo::default()
             .application_name(&app_name)
             .api_version(vk::API_VERSION_1_1);
@@ -4674,7 +4674,7 @@ impl Gpu {
     }
 
     fn upload(&self, x: &[f32]) -> Result<()> {
-        let _trace = TraceSpan::begin(c"MLXL3 upload");
+        let _trace = TraceSpan::begin(c"Rune upload");
         ensure!(
             !self.device.abandoned.load(Ordering::Relaxed),
             "GPU timed out; restart the app"
@@ -4717,7 +4717,7 @@ impl Gpu {
         flags: vk::CommandBufferUsageFlags,
         phase_queries: Option<u32>,
     ) -> Result<()> {
-        let _trace = TraceSpan::begin(c"MLXL3 record commands");
+        let _trace = TraceSpan::begin(c"Rune record commands");
         ensure!(
             !self.device.abandoned.load(Ordering::Relaxed),
             "GPU timed out; restart the app"
@@ -4895,7 +4895,7 @@ impl Gpu {
             d.reset_fences(&[self.fence])?;
             let submits = [vk::SubmitInfo::default().command_buffers(commands)];
             let submitted = {
-                let _trace = TraceSpan::begin(c"MLXL3 queue submit");
+                let _trace = TraceSpan::begin(c"Rune queue submit");
                 d.queue_submit(self.queue, &submits, self.fence)
             };
             if let Err(err) = submitted {
@@ -4908,7 +4908,7 @@ impl Gpu {
             });
             let waiting = Instant::now();
             let waited = {
-                let _trace = TraceSpan::begin(c"MLXL3 fence wait");
+                let _trace = TraceSpan::begin(c"Rune fence wait");
                 d.wait_for_fences(&[self.fence], true, 30_000_000_000)
             };
             self.record_profile(|p| p.wait_ns = p.wait_ns.saturating_add(elapsed_ns(waiting)));

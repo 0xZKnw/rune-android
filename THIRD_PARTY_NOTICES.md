@@ -1,8 +1,18 @@
 # Third-party notices
 
-`engine/src/codec.rs` is reused from MLXL3, source
-`1ac910d0a40efcad049c6e5a8cf081d770723465`. The Desktop artwork and visual
-palette also come from MLXL3. See LICENSE (MIT).
+Rune Mobile is part of Rune (MIT, Copyright (c) 2026 rune contributors).
+
+The EXL3 codec in `engine/src/codec.rs` is reused from the Trellis/MLXL3 native engine
+(source `1ac910d0a40efcad049c6e5a8cf081d770723465`). The mobile interface uses the
+[Rune](https://github.com/anomalyco/rune) UI framework (MIT) pinned at
+`6365b8198c58fc295ca0a532d671b5c98f9c8cb3`; its Android Kotlin host files are copied
+from that revision under `app/src/main/java/dev/rune/`. The Estampe landscape plate and
+Woodcut design tokens are adapted from Rune Desktop 3's `estampe.ascii`, `estampe.rs`
+and `view.rs`.
+
+The bundled fonts in `ui/fonts/` are **Schibsted Grotesk** and **OpenMono**, licensed
+under the SIL Open Font License 1.1; the full licence texts accompany them in
+`ui/fonts/SchibstedGrotesk-OFL.txt` and `ui/fonts/OpenMono-OFL.txt`.
 
 The EXL3 format, trellis, codebooks and Hadamard reconstruction derive from
 [ExLlamaV3](https://github.com/turboderp-org/exllamav3), MIT licensed,

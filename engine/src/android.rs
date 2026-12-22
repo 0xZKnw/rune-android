@@ -17,7 +17,7 @@ static ENGINE: Mutex<Option<Engine>> = Mutex::new(None);
 static CANCEL: AtomicBool = AtomicBool::new(false);
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setShuffleHadamard(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_setShuffleHadamard(
     _env: JNIEnv,
     _class: JClass,
     enabled: jboolean,
@@ -26,7 +26,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setShuffleHadamard(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setVectorHead(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_setVectorHead(
     _env: JNIEnv,
     _class: JClass,
     enabled: jboolean,
@@ -35,7 +35,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setVectorHead(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setFusedNorm(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_setFusedNorm(
     _env: JNIEnv,
     _class: JClass,
     enabled: jboolean,
@@ -44,7 +44,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setFusedNorm(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setSubgroupNorm(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_setSubgroupNorm(
     _env: JNIEnv,
     _class: JClass,
     enabled: jboolean,
@@ -53,7 +53,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setSubgroupNorm(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setGpuTimestamps(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_setGpuTimestamps(
     _env: JNIEnv,
     _class: JClass,
     enabled: jboolean,
@@ -62,7 +62,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setGpuTimestamps(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setParallelNorm(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_setParallelNorm(
     _env: JNIEnv,
     _class: JClass,
     enabled: jboolean,
@@ -71,7 +71,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setParallelNorm(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_benchmark(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_benchmark(
     mut env: JNIEnv,
     _class: JClass,
     callback: JObject,
@@ -86,7 +86,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_benchmark(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setSplitK(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_setSplitK(
     _env: JNIEnv,
     _class: JClass,
     value: jint,
@@ -95,7 +95,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setSplitK(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setFastHead(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_setFastHead(
     _env: JNIEnv,
     _class: JClass,
     enabled: jboolean,
@@ -104,7 +104,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setFastHead(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setGpuConvLayer(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_setGpuConvLayer(
     _env: JNIEnv,
     _class: JClass,
     enabled: jboolean,
@@ -113,7 +113,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setGpuConvLayer(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setExperimentalKernels(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_setExperimentalKernels(
     _env: JNIEnv,
     _class: JClass,
     k5: jboolean,
@@ -123,7 +123,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setExperimentalKerne
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setGpuGreedy(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_setGpuGreedy(
     _env: JNIEnv,
     _class: JClass,
     enabled: jboolean,
@@ -132,7 +132,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setGpuGreedy(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setGpuAttentionLayer(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_setGpuAttentionLayer(
     _env: JNIEnv,
     _class: JClass,
     enabled: jboolean,
@@ -141,7 +141,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setGpuAttentionLayer
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setFfnSplits(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_setFfnSplits(
     _env: JNIEnv,
     _class: JClass,
     k4: jint,
@@ -151,7 +151,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setFfnSplits(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setLayerBatch(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_setLayerBatch(
     _env: JNIEnv,
     _class: JClass,
     value: jint,
@@ -160,7 +160,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setLayerBatch(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setUnroll2(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_setUnroll2(
     _env: JNIEnv,
     _class: JClass,
     enabled: jboolean,
@@ -169,7 +169,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setUnroll2(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setSubgroupHead(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_setSubgroupHead(
     _env: JNIEnv,
     _class: JClass,
     enabled: jboolean,
@@ -178,7 +178,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setSubgroupHead(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setWaveHead(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_setWaveHead(
     _env: JNIEnv,
     _class: JClass,
     enabled: jboolean,
@@ -187,7 +187,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setWaveHead(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setHeadRows(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_setHeadRows(
     _env: JNIEnv,
     _class: JClass,
     value: jint,
@@ -223,7 +223,7 @@ fn boundary(env: &mut JNIEnv, action: impl FnOnce(&mut JNIEnv) -> Result<()>) ->
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_load(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_load(
     mut env: JNIEnv,
     _class: JClass,
     path: JString,
@@ -261,7 +261,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_load(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_generate(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_generate(
     mut env: JNIEnv,
     _class: JClass,
     messages: JString,
@@ -289,7 +289,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_generate(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_resetCancel(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_resetCancel(
     _env: JNIEnv,
     _class: JClass,
 ) {
@@ -297,12 +297,12 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_resetCancel(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_cancel(_env: JNIEnv, _class: JClass) {
+pub extern "system" fn Java_tech_rune_android_NativeEngine_cancel(_env: JNIEnv, _class: JClass) {
     CANCEL.store(true, Ordering::Relaxed);
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_unload(_env: JNIEnv, _class: JClass) {
+pub extern "system" fn Java_tech_rune_android_NativeEngine_unload(_env: JNIEnv, _class: JClass) {
     CANCEL.store(true, Ordering::Relaxed);
     if let Ok(mut engine) = ENGINE.try_lock() {
         *engine = None;
@@ -310,7 +310,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_unload(_env: JNIEnv,
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setExl3Multiwave(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_setExl3Multiwave(
     _env: JNIEnv,
     _class: JClass,
     enabled: jboolean,
@@ -319,7 +319,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setExl3Multiwave(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setCooperativeK6(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_setCooperativeK6(
     _env: JNIEnv,
     _class: JClass,
     enabled: jboolean,
@@ -328,7 +328,7 @@ pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setCooperativeK6(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_tech_mlxl3_android_NativeEngine_setExl3Packed4(
+pub extern "system" fn Java_tech_rune_android_NativeEngine_setExl3Packed4(
     _env: JNIEnv,
     _class: JClass,
     enabled: jboolean,

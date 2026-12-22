@@ -1,7 +1,8 @@
-MLXL3 Android is part of MLXL3 (MIT). Its EXL3 codec is reused from
-MLXL3 native/src/codec.rs (1ac910d0a40efcad049c6e5a8cf081d770723465),
-now engine/src/codec.rs; see THIRD_PARTY_NOTICES.md for ExLlamaV3
-and EXL3 format attribution. The Vulkan shader re-expresses that codec.
+Rune Mobile is part of Rune (MIT). Its EXL3 codec is reused from the
+Trellis/MLXL3 native engine's native/src/codec.rs
+(1ac910d0a40efcad049c6e5a8cf081d770723465), now engine/src/codec.rs;
+see THIRD_PARTY_NOTICES.md for ExLlamaV3 and EXL3 format attribution.
+The Vulkan shader re-expresses that codec.
 
 The register-window trellis decoding and lane mapping in qmv_stream.comp
 adapt the algorithm in halo-box/strix-llama.cpp PR #204 by Nathanw1014,

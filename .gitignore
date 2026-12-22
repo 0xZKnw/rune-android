@@ -5,3 +5,4 @@ local.properties
 engine/target/
 app/src/main/jniLibs/
 /build/
+ui/target/

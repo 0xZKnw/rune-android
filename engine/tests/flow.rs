@@ -1,4 +1,4 @@
-use mlxl3_android::{Engine, Message, codec};
+use rune_engine::{Engine, Message, codec};
 use serde_json::json;
 use std::{
     collections::BTreeMap,
@@ -191,33 +191,33 @@ fn full_engine_prefill_decode_reset_cancel_and_context_errors() {
     }
     // Exercise the experimental combination through the complete reduced model,
     // not just isolated shaders. Reset global defaults immediately after load.
-    mlxl3_android::vulkan::set_gpu_conv_layer(true);
-    mlxl3_android::vulkan::set_fast_head(true);
-    mlxl3_android::vulkan::set_subgroup_head(true);
-    assert!(mlxl3_android::vulkan::set_head_rows(8));
-    mlxl3_android::vulkan::set_experimental_kernels(true, true);
-    mlxl3_android::vulkan::set_gpu_greedy(true);
-    mlxl3_android::vulkan::set_gpu_attention_layer(true);
-    assert!(mlxl3_android::vulkan::set_layer_batch(4));
-    mlxl3_android::vulkan::set_unroll2(true);
-    mlxl3_android::vulkan::set_parallel_norm(true);
-    mlxl3_android::vulkan::set_fused_norm(true);
-    mlxl3_android::vulkan::set_gpu_timestamps(false);
-    assert!(mlxl3_android::vulkan::set_split_k(8));
+    rune_engine::vulkan::set_gpu_conv_layer(true);
+    rune_engine::vulkan::set_fast_head(true);
+    rune_engine::vulkan::set_subgroup_head(true);
+    assert!(rune_engine::vulkan::set_head_rows(8));
+    rune_engine::vulkan::set_experimental_kernels(true, true);
+    rune_engine::vulkan::set_gpu_greedy(true);
+    rune_engine::vulkan::set_gpu_attention_layer(true);
+    assert!(rune_engine::vulkan::set_layer_batch(4));
+    rune_engine::vulkan::set_unroll2(true);
+    rune_engine::vulkan::set_parallel_norm(true);
+    rune_engine::vulkan::set_fused_norm(true);
+    rune_engine::vulkan::set_gpu_timestamps(false);
+    assert!(rune_engine::vulkan::set_split_k(8));
     let experimental = Engine::load(dir.path(), &cancelled, &mut |_| {});
-    mlxl3_android::vulkan::set_gpu_conv_layer(false);
-    mlxl3_android::vulkan::set_fast_head(false);
-    mlxl3_android::vulkan::set_subgroup_head(false);
-    assert!(mlxl3_android::vulkan::set_head_rows(4));
-    mlxl3_android::vulkan::set_experimental_kernels(false, false);
-    mlxl3_android::vulkan::set_gpu_greedy(false);
-    mlxl3_android::vulkan::set_gpu_attention_layer(false);
-    assert!(mlxl3_android::vulkan::set_layer_batch(1));
-    mlxl3_android::vulkan::set_unroll2(false);
-    mlxl3_android::vulkan::set_parallel_norm(false);
-    mlxl3_android::vulkan::set_fused_norm(false);
-    mlxl3_android::vulkan::set_gpu_timestamps(true);
-    assert!(mlxl3_android::vulkan::set_split_k(4));
+    rune_engine::vulkan::set_gpu_conv_layer(false);
+    rune_engine::vulkan::set_fast_head(false);
+    rune_engine::vulkan::set_subgroup_head(false);
+    assert!(rune_engine::vulkan::set_head_rows(4));
+    rune_engine::vulkan::set_experimental_kernels(false, false);
+    rune_engine::vulkan::set_gpu_greedy(false);
+    rune_engine::vulkan::set_gpu_attention_layer(false);
+    assert!(rune_engine::vulkan::set_layer_batch(1));
+    rune_engine::vulkan::set_unroll2(false);
+    rune_engine::vulkan::set_parallel_norm(false);
+    rune_engine::vulkan::set_fused_norm(false);
+    rune_engine::vulkan::set_gpu_timestamps(true);
+    assert!(rune_engine::vulkan::set_split_k(4));
     let mut experimental = experimental.unwrap();
     assert_eq!(
         experimental.model.gpu.diagnostics()["fused_norm_active"],
@@ -443,13 +443,13 @@ fn resident_large_batches_match_four_layer_graph_with_reset_and_cancel() {
     let cancel = AtomicBool::new(false);
     for layer_count in [24usize, 23] {
         let dir = reduced_fixture(layer_count);
-        mlxl3_android::vulkan::set_gpu_conv_layer(true);
-        mlxl3_android::vulkan::set_gpu_attention_layer(true);
-        assert!(mlxl3_android::vulkan::set_layer_batch(4));
+        rune_engine::vulkan::set_gpu_conv_layer(true);
+        rune_engine::vulkan::set_gpu_attention_layer(true);
+        assert!(rune_engine::vulkan::set_layer_batch(4));
         let baseline = Engine::load(dir.path(), &cancel, &mut |_| {});
-        mlxl3_android::vulkan::set_gpu_conv_layer(false);
-        mlxl3_android::vulkan::set_gpu_attention_layer(false);
-        assert!(mlxl3_android::vulkan::set_layer_batch(1));
+        rune_engine::vulkan::set_gpu_conv_layer(false);
+        rune_engine::vulkan::set_gpu_attention_layer(false);
+        assert!(rune_engine::vulkan::set_layer_batch(1));
         let mut baseline = baseline.unwrap();
         let tokens = [3, 4, 5, 6];
         let expected: Vec<_> = tokens
@@ -464,16 +464,16 @@ fn resident_large_batches_match_four_layer_graph_with_reset_and_cancel() {
             .collect();
         drop(baseline);
         for batch in [8u32, 12, 24] {
-            mlxl3_android::vulkan::set_gpu_conv_layer(true);
-            mlxl3_android::vulkan::set_gpu_attention_layer(true);
-            assert!(mlxl3_android::vulkan::set_layer_batch(batch));
+            rune_engine::vulkan::set_gpu_conv_layer(true);
+            rune_engine::vulkan::set_gpu_attention_layer(true);
+            assert!(rune_engine::vulkan::set_layer_batch(batch));
             // Cover both instrumented and production graph submission paths.
-            mlxl3_android::vulkan::set_gpu_timestamps(batch != 12);
+            rune_engine::vulkan::set_gpu_timestamps(batch != 12);
             let candidate = Engine::load(dir.path(), &cancel, &mut |_| {});
-            mlxl3_android::vulkan::set_gpu_conv_layer(false);
-            mlxl3_android::vulkan::set_gpu_attention_layer(false);
-            assert!(mlxl3_android::vulkan::set_layer_batch(1));
-            mlxl3_android::vulkan::set_gpu_timestamps(true);
+            rune_engine::vulkan::set_gpu_conv_layer(false);
+            rune_engine::vulkan::set_gpu_attention_layer(false);
+            assert!(rune_engine::vulkan::set_layer_batch(1));
+            rune_engine::vulkan::set_gpu_timestamps(true);
             let mut candidate = candidate.unwrap();
             assert_eq!(
                 candidate.model.gpu.diagnostics()["gpu_layer_batch_size"],

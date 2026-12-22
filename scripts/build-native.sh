@@ -11,9 +11,10 @@ toolchain="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$host_tag/bin"
 export GLSLC="${GLSLC:-$ANDROID_NDK_HOME/shader-tools/$host_tag/glslc}"
 export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$toolchain/aarch64-linux-android28-clang"
 export CC_aarch64_linux_android="$CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER"
+export CXX_aarch64_linux_android="${toolchain}/aarch64-linux-android28-clang++"
 export AR_aarch64_linux_android="$toolchain/llvm-ar"
 # Android 15 supports 16 KiB pages; align native ELF segments accordingly.
 export CARGO_TARGET_AARCH64_LINUX_ANDROID_RUSTFLAGS='-C link-arg=-Wl,-z,max-page-size=16384'
-cargo build --manifest-path engine/Cargo.toml --locked --release --lib --target aarch64-linux-android
+cargo build --manifest-path ui/Cargo.toml --locked --release --lib --target aarch64-linux-android
 mkdir -p app/src/main/jniLibs/arm64-v8a
-cp engine/target/aarch64-linux-android/release/libmlxl3_android.so app/src/main/jniLibs/arm64-v8a/
+cp ui/target/aarch64-linux-android/release/librune_mobile.so app/src/main/jniLibs/arm64-v8a/librune_mobile.so
