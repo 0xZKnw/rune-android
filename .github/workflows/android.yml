@@ -91,7 +91,15 @@ jobs:
       - name: Build ARM64 Rune Mobile and engine
         run: scripts/build-native.sh
       - name: Lint and assemble installable APK
-        run: ./gradlew --no-daemon :app:lintDebug :app:assembleDebug
+        run: |
+          set +e
+          for attempt in 1 2 3; do
+            ./gradlew --no-daemon :app:lintDebug :app:assembleDebug 2>&1 | tee gradle-build.log
+            status=${PIPESTATUS[0]}
+            if [ "$status" -eq 0 ]; then exit 0; fi
+            if ! grep -q '429' gradle-build.log || [ "$attempt" -eq 3 ]; then exit "$status"; fi
+            sleep $((attempt * 20))
+          done
       - name: Prepare direct APK and checksum
         run: |
           mkdir -p dist
