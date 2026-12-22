@@ -30,6 +30,7 @@ import java.util.concurrent.Executor
  * API-gated platform classes live inside nested objects so ART verification on API 26–27 never
  * touches `BiometricPrompt` (API 28) or `BiometricManager` (API 29).
  */
+@android.annotation.SuppressLint("NewApi", "InlinedApi")
 internal class RuneUserPresence(
     private val activity: Activity,
     private val view: RuneView,

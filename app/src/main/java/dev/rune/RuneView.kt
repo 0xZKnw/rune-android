@@ -48,6 +48,7 @@ import java.util.function.Consumer
  * dark mode, and back navigation to Rust, and tears down the GPU swapchain synchronously inside
  * [surfaceDestroyed].
  */
+@android.annotation.SuppressLint("ViewConstructor")
 open class RuneView(
     context: Context,
     libName: String,

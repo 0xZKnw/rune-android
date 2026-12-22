@@ -209,6 +209,7 @@ open class RuneActivity : Activity() {
     }
 
     @Suppress("DEPRECATION")
+    @android.annotation.SuppressLint("GestureBackNavigation")
     @Deprecated("Deprecated in Android 13; kept for API < 33 fallback.")
     override fun onBackPressed() {
         if (!runeView.handleBack()) {

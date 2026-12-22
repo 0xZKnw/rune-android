@@ -276,6 +276,7 @@ internal class RuneSelectionOverlay(
             return (HANDLE_TARGET_DP * d).roundToInt().coerceAtLeast(1)
         }
 
+        @android.annotation.SuppressLint("ClickableViewAccessibility")
         private fun ensurePopup(): PopupWindow {
             popup?.let { return it }
             val sizePx = targetSizePx()
