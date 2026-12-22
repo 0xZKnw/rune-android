@@ -62,6 +62,7 @@ launch agent turns; use only on a trusted network and stop the server when not p
   validation, local worker import→load→send→error, remote parsers and mock-server
   pairing/polling/launch/message/stop/disconnect, headless Rune UI tests for home,
   tabs, streaming tool timeline and settings/theme/engine cycle.
+- Rune dependency uses `default-features = false` with `accessibility` and `tooling` only (no audio/video/PNG/SVG/embedded-fonts/desktop backends), which shortens Android builds and removes unused APK code.
 - `cargo clippy --manifest-path ui/Cargo.toml --locked --all-targets -- -D warnings`
   (host) and `cargo check --manifest-path ui/Cargo.toml --lib --target
   aarch64-linux-android`: compiled the Android target (including `engine`) with a host

@@ -9,22 +9,15 @@ on:
 permissions:
   contents: read
 jobs:
-  apk:
+  rust:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     env:
       ANDROID_NDK_HOME: /usr/local/lib/android/sdk/ndk/27.2.12479018
       GLSLC: /usr/local/lib/android/sdk/ndk/27.2.12479018/shader-tools/linux-x86_64/glslc
       CARGO_INCREMENTAL: '0'
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-read-only: ${{ github.event_name == 'pull_request' }}
       - name: Rust toolchain
         uses: dtolnay/rust-toolchain@1.98.1
         with:
@@ -62,7 +55,41 @@ jobs:
           export AR_aarch64_linux_android="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar"
           cargo clippy --manifest-path engine/Cargo.toml --locked --lib --target aarch64-linux-android -- -D warnings
           cargo clippy --manifest-path ui/Cargo.toml --locked --lib --target aarch64-linux-android -- -D warnings
-          scripts/build-native.sh
+
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      ANDROID_NDK_HOME: /usr/local/lib/android/sdk/ndk/27.2.12479018
+      GLSLC: /usr/local/lib/android/sdk/ndk/27.2.12479018/shader-tools/linux-x86_64/glslc
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Rust toolchain
+        uses: dtolnay/rust-toolchain@1.98.1
+        with:
+          targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            engine -> target
+            ui -> target
+          cache-on-failure: true
+      - name: Android NDK
+        uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: '13114758'
+          packages: 'ndk;27.2.12479018 platforms;android-37.0 build-tools;36.0.0'
+          log-accepted-android-sdk-licenses: false
+      - name: Build ARM64 Rune Mobile and engine
+        run: scripts/build-native.sh
       - name: Lint and assemble installable APK
         run: ./gradlew --no-daemon :app:lintDebug :app:assembleDebug
       - name: Prepare direct APK and checksum
@@ -104,6 +131,7 @@ jobs:
           name: android-check-reports
           path: |
             app/build/reports/
+          if-no-files-found: warn
           retention-days: 7
 
   proofs:
